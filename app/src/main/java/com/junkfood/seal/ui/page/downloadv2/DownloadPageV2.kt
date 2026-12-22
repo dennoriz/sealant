@@ -7,6 +7,8 @@ import androidx.compose.animation.core.animateTo
 import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +34,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.FileDownload
@@ -67,6 +70,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -89,6 +94,10 @@ import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.junkfood.seal.R
+import com.junkfood.seal.ui.component.GlassCard
+import com.junkfood.seal.ui.component.GlassErrorBanner
+import com.junkfood.seal.ui.component.GlassFab
+import com.junkfood.seal.ui.component.glassSurface
 import com.junkfood.seal.download.DownloaderV2
 import com.junkfood.seal.download.Task
 import com.junkfood.seal.download.Task.DownloadState.Canceled
@@ -350,8 +359,11 @@ fun DownloadPageImplV2(
 
     Scaffold(
         modifier = modifier.fillMaxSize().statusBarsPadding(),
-        containerColor = MaterialTheme.colorScheme.surface,
-        floatingActionButton = { FABs(modifier = Modifier, downloadCallback = downloadCallback) },
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        floatingActionButton = {
+            FABs(modifier = Modifier.padding(bottom = 86.dp), downloadCallback = downloadCallback)
+        },
     ) { windowInsetsPadding ->
         val lazyListState = rememberLazyGridState()
         val windowWidthSizeClass = LocalWindowWidthState.current
@@ -384,45 +396,75 @@ fun DownloadPageImplV2(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Spacer(Modifier.height(with(LocalDensity.current) { headerOffset.toDp() }))
                     Header(onMenuOpen = onMenuOpen, modifier = Modifier.padding(horizontal = 16.dp))
-                    SelectionGroupRow(
+                    Row(
                         modifier =
                             Modifier.horizontalScroll(rememberScrollState())
-                                .padding(horizontal = 20.dp)
+                                .padding(horizontal = 20.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Filter.entries.forEach { filter ->
-                            SelectionGroupItem(
-                                colors =
-                                    SelectionGroupDefaults.colors(
-                                        activeContainerColor =
-                                            LocalFixedColorRoles.current.tertiaryFixed,
-                                        activeContentColor =
-                                            LocalFixedColorRoles.current.onTertiaryFixed,
-                                    ),
-                                selected = activeFilter == filter,
-                                onClick = {
-                                    if (activeFilter == filter) {
-                                        scope.launch { lazyListState.animateScrollToItem(0) }
-                                        scope.launch {
-                                            val initialValue = headerOffset
-                                            AnimationState(initialValue = initialValue).animateTo(
-                                                spacerHeight
-                                            ) {
-                                                headerOffset = value
+                            val isSelected = activeFilter == filter
+                            val chipModifier =
+                                if (isSelected) {
+                                    Modifier.shadow(
+                                            elevation = 10.dp,
+                                            shape = CircleShape,
+                                            ambientColor =
+                                                MaterialTheme.colorScheme.primary.copy(
+                                                    alpha = 0.35f
+                                                ),
+                                            spotColor =
+                                                MaterialTheme.colorScheme.primary.copy(
+                                                    alpha = 0.35f
+                                                ),
+                                        )
+                                        .clip(CircleShape)
+                                        .background(
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                                        )
+                                } else {
+                                    Modifier.glassSurface(
+                                        shape = CircleShape,
+                                        elevation = 6.dp,
+                                    )
+                                }
+                            Box(
+                                modifier =
+                                    chipModifier
+                                        .clickable {
+                                            view.slightHapticFeedback()
+                                            if (isSelected) {
+                                                scope.launch { lazyListState.animateScrollToItem(0) }
+                                                scope.launch {
+                                                    val initialValue = headerOffset
+                                                    AnimationState(initialValue = initialValue)
+                                                        .animateTo(spacerHeight) {
+                                                            headerOffset = value
+                                                        }
+                                                }
+                                            } else {
+                                                activeFilter = filter
                                             }
                                         }
-                                    } else {
-                                        activeFilter = filter
-                                    }
-                                },
+                                        .padding(horizontal = 16.dp, vertical = 9.dp),
+                                contentAlignment = Alignment.Center,
                             ) {
-                                Text(filter.label())
+                                Text(
+                                    text = filter.label(),
+                                    style =
+                                        MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight =
+                                                if (isSelected) FontWeight.SemiBold
+                                                else FontWeight.Medium
+                                        ),
+                                    color =
+                                        if (isSelected) MaterialTheme.colorScheme.onPrimary
+                                        else MaterialTheme.colorScheme.onSurface,
+                                )
                             }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    if (headerOffset <= 0.1f && spacerHeight > 0f) {
-                        HorizontalDivider(thickness = Dp.Hairline)
-                    }
                 }
 
                 LazyVerticalGrid(
@@ -431,7 +473,7 @@ fun DownloadPageImplV2(
                     columns = GridCells.Adaptive(240.dp),
                     contentPadding =
                         windowInsetsPadding +
-                            PaddingValues(start = 20.dp, end = 20.dp, bottom = 80.dp),
+                            PaddingValues(start = 20.dp, end = 20.dp, bottom = 112.dp),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                     if (filteredMap.isNotEmpty()) {
@@ -457,26 +499,44 @@ fun DownloadPageImplV2(
                                 filteredMap.toList().sortedBy { (_, state) -> state.downloadState },
                             key = { (task, _) -> task.id },
                         ) { (task, state) ->
-                            with(state.viewState) {
-                                VideoCardV2(
-                                    modifier = Modifier.padding(bottom = 20.dp).padding(),
-                                    viewState = this,
-                                    actionButton = {
-                                        ActionButton(
-                                            modifier = Modifier,
-                                            downloadState = state.downloadState,
-                                        ) {
-                                            onActionPost(task, it)
-                                        }
-                                    },
-                                    stateIndicator = {
-                                        CardStateIndicator(
-                                            modifier = Modifier,
-                                            downloadState = state.downloadState,
-                                        )
-                                    },
-                                    onButtonClick = { showActionSheet(task) },
-                                )
+                            val errorState = state.downloadState as? Error
+                            Column(modifier = Modifier.padding(bottom = 20.dp)) {
+                                with(state.viewState) {
+                                    VideoCardV2(
+                                        viewState = this,
+                                        actionButton = {
+                                            ActionButton(
+                                                modifier = Modifier,
+                                                downloadState = state.downloadState,
+                                            ) {
+                                                onActionPost(task, it)
+                                            }
+                                        },
+                                        stateIndicator = {
+                                            CardStateIndicator(
+                                                modifier = Modifier,
+                                                downloadState = state.downloadState,
+                                            )
+                                        },
+                                        onButtonClick = { showActionSheet(task) },
+                                    )
+                                }
+                                if (errorState != null) {
+                                    Spacer(Modifier.height(8.dp))
+                                    GlassErrorBanner(
+                                        errorMessage =
+                                            errorState.throwable.localizedMessage
+                                                ?: errorState.throwable.message
+                                                ?: "",
+                                        onRetry = { onActionPost(task, UiAction.Resume) },
+                                        onCopyError = {
+                                            onActionPost(
+                                                task,
+                                                UiAction.CopyErrorReport(errorState.throwable),
+                                            )
+                                        },
+                                    )
+                                }
                             }
                         }
                     } else {
@@ -486,17 +546,40 @@ fun DownloadPageImplV2(
                             key = { (task, _) -> task.id },
                             span = { GridItemSpan(maxLineSpan) },
                         ) { (task, state) ->
-                            VideoListItem(
-                                modifier = Modifier.padding(bottom = 16.dp),
-                                viewState = state.viewState,
-                                stateIndicator = {
-                                    ListItemStateText(
-                                        modifier = Modifier.padding(top = 3.dp),
-                                        downloadState = state.downloadState,
+                            val errorState = state.downloadState as? Error
+                            GlassCard(
+                                modifier = Modifier.padding(bottom = 16.dp).fillMaxWidth(),
+                                elevation = 10.dp,
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    VideoListItem(
+                                        viewState = state.viewState,
+                                        stateIndicator = {
+                                            ListItemStateText(
+                                                modifier = Modifier.padding(top = 3.dp),
+                                                downloadState = state.downloadState,
+                                            )
+                                        },
+                                        onButtonClick = { showActionSheet(task) },
                                     )
-                                },
-                                onButtonClick = { showActionSheet(task) },
-                            )
+                                    if (errorState != null) {
+                                        Spacer(Modifier.height(10.dp))
+                                        GlassErrorBanner(
+                                            errorMessage =
+                                                errorState.throwable.localizedMessage
+                                                    ?: errorState.throwable.message
+                                                    ?: "",
+                                            onRetry = { onActionPost(task, UiAction.Resume) },
+                                            onCopyError = {
+                                                onActionPost(
+                                                    task,
+                                                    UiAction.CopyErrorReport(errorState.throwable),
+                                                )
+                                            },
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -551,13 +634,6 @@ fun Header(modifier: Modifier = Modifier, onMenuOpen: () -> Unit = {}) {
 private fun HeaderCompact(modifier: Modifier = Modifier, onMenuOpen: () -> Unit) {
 
     Row(modifier = modifier.height(64.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onMenuOpen, modifier = Modifier) {
-            Icon(
-                imageVector = Icons.Outlined.Menu,
-                contentDescription = stringResource(R.string.show_navigation_drawer),
-                modifier = Modifier,
-            )
-        }
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             stringResource(R.string.download_queue),
@@ -566,6 +642,7 @@ private fun HeaderCompact(modifier: Modifier = Modifier, onMenuOpen: () -> Unit)
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Medium,
                 ),
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -577,6 +654,7 @@ private fun HeaderExpanded(modifier: Modifier = Modifier) {
         Text(
             stringResource(R.string.download_queue),
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
     Spacer(Modifier.height(4.dp))
@@ -584,29 +662,17 @@ private fun HeaderExpanded(modifier: Modifier = Modifier) {
 
 @Composable
 fun FABs(modifier: Modifier = Modifier, downloadCallback: () -> Unit = {}) {
-    val expanded = LocalWindowWidthState.current != WindowWidthSizeClass.Compact
     Column(modifier = modifier.padding(6.dp), horizontalAlignment = Alignment.End) {
-        FloatingActionButton(
+        GlassFab(
             onClick = downloadCallback,
-            content = {
-                if (expanded) {
-                    Row(
-                        modifier = Modifier.widthIn(min = 80.dp).padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Outlined.FileDownload, contentDescription = null)
-                        Spacer(Modifier.width(12.dp))
-                        Text(stringResource(R.string.download))
-                    }
-                } else {
-                    Icon(
-                        Icons.Outlined.FileDownload,
-                        contentDescription = stringResource(R.string.download),
-                    )
-                }
-            },
             modifier = Modifier.padding(vertical = 12.dp),
-        )
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.FileDownload,
+                contentDescription = stringResource(R.string.download),
+                modifier = Modifier.size(26.dp),
+            )
+        }
     }
 }
 
@@ -704,20 +770,6 @@ fun SubHeader(
             Icon(
                 imageVector =
                     if (isGridView) Icons.AutoMirrored.Outlined.List else Icons.Outlined.GridView,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-            )
-        }
-
-        Spacer(Modifier.width(4.dp))
-
-        FilledIconButton(
-            onClick = onShowMenu,
-            modifier = Modifier.clearAndSetSemantics {}.size(32.dp),
-            colors = IconButtonDefaults.filledIconButtonColors(containerColor = containerColor),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.MoreVert,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
             )

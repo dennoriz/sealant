@@ -72,17 +72,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.junkfood.seal.R
 import com.junkfood.seal.download.DownloaderV2
 import com.junkfood.seal.download.TaskFactory
+import com.junkfood.seal.ui.component.AmbientGlassBackdrop
 import com.junkfood.seal.ui.component.ClearButton
 import com.junkfood.seal.ui.component.ConfirmButton
 import com.junkfood.seal.ui.component.DismissButton
 import com.junkfood.seal.ui.component.FormatItem
 import com.junkfood.seal.ui.component.FormatSubtitle
 import com.junkfood.seal.ui.component.FormatVideoPreview
+import com.junkfood.seal.ui.component.GlassPillButton
 import com.junkfood.seal.ui.component.PreferenceInfo
 import com.junkfood.seal.ui.component.SealDialog
 import com.junkfood.seal.ui.component.SealSearchBar
@@ -390,65 +393,68 @@ private fun FormatPageImpl(
 
     val selectedAutoCaptions = remember { mutableStateListOf<String>() }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.format_selection),
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
-                    )
-                },
-                scrollBehavior = scrollBehavior,
-                navigationIcon = {
-                    IconButton(onClick = { onNavigateBack() }) {
-                        Icon(Icons.Outlined.Close, stringResource(R.string.close))
-                    }
-                },
-            )
-        },
-        floatingActionButton = {
-            val isFormatSelected = isSuggestedFormatSelected || formatList.isNotEmpty()
-            if (isFormatSelected) {
-                ExtendedFloatingActionButton(
-                    onClick = {
-                        onDownloadPressed(
-                            FormatConfig(
-                                formatList = formatList,
-                                videoClips =
-                                    if (isClippingVideo) listOf(VideoClip(videoClipDuration))
-                                    else emptyList(),
-                                splitByChapter = isSplittingVideo,
-                                newTitle = videoTitle,
-                                selectedSubtitles = selectedSubtitles,
-                                selectedAutoCaptions = selectedAutoCaptions,
-                            )
+    Box(modifier = modifier.fillMaxSize()) {
+        AmbientGlassBackdrop()
+        Scaffold(
+            modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = stringResource(R.string.format_selection),
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                         )
                     },
-                    modifier = Modifier.padding(12.dp),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Outlined.FileDownload,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp),
-                        )
+                    colors =
+                        TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Transparent,
+                            scrolledContainerColor = Color.Transparent,
+                        ),
+                    scrollBehavior = scrollBehavior,
+                    navigationIcon = {
+                        IconButton(onClick = { onNavigateBack() }) {
+                            Icon(Icons.Outlined.Close, stringResource(R.string.close))
+                        }
                     },
-                    text = { Text(stringResource(R.string.start_download)) },
-                    expanded = isFabExpanded,
                 )
-            }
-        },
-        floatingActionButtonPosition = FabPosition.End,
-    ) { paddingValues ->
-        LazyVerticalGrid(
-            modifier = Modifier.padding(paddingValues),
-            state = lazyGridState,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            columns = GridCells.Adaptive(150.dp),
-            contentPadding = PaddingValues(8.dp),
-        ) {
+            },
+            floatingActionButton = {
+                val isFormatSelected = isSuggestedFormatSelected || formatList.isNotEmpty()
+                if (isFormatSelected) {
+                    GlassPillButton(
+                        text = stringResource(R.string.start_download),
+                        icon = Icons.Outlined.FileDownload,
+                        modifier = Modifier.padding(12.dp),
+                        onClick = {
+                            onDownloadPressed(
+                                FormatConfig(
+                                    formatList = formatList,
+                                    videoClips =
+                                        if (isClippingVideo) listOf(VideoClip(videoClipDuration))
+                                        else emptyList(),
+                                    splitByChapter = isSplittingVideo,
+                                    newTitle = videoTitle,
+                                    selectedSubtitles = selectedSubtitles,
+                                    selectedAutoCaptions = selectedAutoCaptions,
+                                )
+                            )
+                        },
+                    )
+                }
+            },
+            floatingActionButtonPosition = FabPosition.End,
+        ) { paddingValues ->
+            LazyVerticalGrid(
+                modifier = Modifier.padding(paddingValues),
+                state = lazyGridState,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                columns = GridCells.Adaptive(150.dp),
+                contentPadding =
+                    PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 96.dp),
+            ) {
             videoInfo.run {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     FormatVideoPreview(
@@ -750,6 +756,7 @@ private fun FormatPageImpl(
                 }
             item { Spacer(modifier = Modifier.height(64.dp)) }
         }
+    }
     }
     if (showVideoClipDialog)
         VideoClipDialog(

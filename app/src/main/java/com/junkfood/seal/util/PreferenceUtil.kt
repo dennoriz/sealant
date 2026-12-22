@@ -199,6 +199,8 @@ const val STYLE_SPRITZ = 1
 const val STYLE_FRUIT_SALAD = 2
 const val STYLE_VIBRANT = 3
 const val STYLE_MONOCHROME = 4
+const val GLASS_BLUR_DP = "glass_blur_dp"
+const val GLASS_WALLPAPER_PATH = "glass_wallpaper_path"
 
 private val StringPreferenceDefaults =
     mapOf(
@@ -207,6 +209,7 @@ private val StringPreferenceDefaults =
         SUBTITLE_LANGUAGE to "en.*,.*-orig",
         OUTPUT_TEMPLATE to DownloadUtil.OUTPUT_TEMPLATE_ID,
         CUSTOM_OUTPUT_TEMPLATE to DownloadUtil.OUTPUT_TEMPLATE_ID,
+        GLASS_WALLPAPER_PATH to "",
     )
 
 private val BooleanPreferenceDefaults =
@@ -228,6 +231,7 @@ private val IntPreferenceDefaults =
         PALETTE_STYLE to 0,
         DARK_THEME_VALUE to DarkThemePreference.FOLLOW_SYSTEM,
         WELCOME_DIALOG to 1,
+        GLASS_BLUR_DP to 24,
         AUDIO_CONVERSION_FORMAT to NOT_SPECIFIED,
         VIDEO_QUALITY to NOT_SPECIFIED,
         VIDEO_FORMAT to FORMAT_QUALITY,

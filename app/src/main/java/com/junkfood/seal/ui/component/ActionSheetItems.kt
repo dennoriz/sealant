@@ -2,7 +2,6 @@ package com.junkfood.seal.ui.component
 
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
@@ -30,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
@@ -64,16 +64,13 @@ fun ActionSheetPrimaryButton(
             modifier =
                 Modifier.width(80.dp)
                     .height(64.dp)
-                    .clip(CircleShape)
-                    .then(
-                        if (outlineColor.isSpecified)
-                            Modifier.border(
-                                width = 1.dp,
-                                outlineColor.takeOrElse { Color.Transparent },
-                                shape = CircleShape,
-                            )
-                        else Modifier
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = CircleShape,
+                        ambientColor = Color.Black.copy(alpha = 0.16f),
+                        spotColor = Color.Black.copy(alpha = 0.16f),
                     )
+                    .clip(CircleShape)
                     .background(containerColor)
                     .indication(interactionSource, indication = LocalIndication.current)
         ) {

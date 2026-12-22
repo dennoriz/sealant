@@ -70,6 +70,9 @@ import androidx.compose.ui.zIndex
 import com.junkfood.seal.R
 import com.junkfood.seal.ui.component.ClearButton
 import com.junkfood.seal.ui.component.FilledButtonWithIcon
+import com.junkfood.seal.ui.component.GlassPillButton
+import com.junkfood.seal.ui.component.GlassSecondaryButton
+import com.junkfood.seal.ui.component.GlassTextField
 import com.junkfood.seal.ui.component.OutlinedButtonWithIcon
 import com.junkfood.seal.ui.component.OutlinedDismissButton
 import com.junkfood.seal.ui.component.SealDialog
@@ -145,11 +148,11 @@ private fun InputUrlPageImpl(
             title = stringResource(R.string.new_task),
             icon = Icons.Outlined.Add,
         )
-        OutlinedTextField(
+        GlassTextField(
             value = url,
             onValueChange = { url = it },
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).padding(horizontal = 32.dp),
-            label = { Text(stringResource(R.string.video_url)) },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).padding(horizontal = 28.dp),
+            label = stringResource(R.string.video_url),
             maxLines = 3,
             trailingIcon = {
                 if (url.isNotEmpty()) {
@@ -245,20 +248,19 @@ private fun InputUrlPageImpl(
 
         Row(
             modifier =
-                Modifier.align(Alignment.End).padding(top = 24.dp).padding(horizontal = 32.dp)
+                Modifier.align(Alignment.End).padding(top = 24.dp).padding(horizontal = 28.dp)
         ) {
-            OutlinedButtonWithIcon(
-                modifier = Modifier.padding(horizontal = 12.dp),
+            GlassSecondaryButton(
+                modifier = Modifier.padding(end = 10.dp),
                 onClick = { onActionPost(Action.HideSheet) },
                 icon = Icons.Outlined.Cancel,
                 text = stringResource(R.string.cancel),
             )
-            FilledButtonWithIcon(
+            GlassPillButton(
                 icon = Icons.AutoMirrored.Outlined.ArrowForward,
                 text = stringResource(R.string.proceed),
-            ) {
-                onActionPost(Action.ProceedWithURLs(listOf(url)))
-            }
+                onClick = { onActionPost(Action.ProceedWithURLs(listOf(url))) },
+            )
         }
     }
     if (showPasteDialog) {

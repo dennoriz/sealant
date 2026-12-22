@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -48,12 +49,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.junkfood.seal.R
+import com.junkfood.seal.ui.component.glassSurface
 import com.junkfood.seal.ui.theme.SealTheme
 import com.junkfood.seal.util.Format
 import com.junkfood.seal.util.VideoInfo
@@ -343,22 +346,31 @@ fun FormatItem(
             label = "",
         )
 
+    val shape = RoundedCornerShape(18.dp)
+    val baseModifier =
+        if (selected) {
+            modifier
+                .shadow(
+                    elevation = 10.dp,
+                    shape = shape,
+                    ambientColor = outlineColor.copy(alpha = 0.30f),
+                    spotColor = outlineColor.copy(alpha = 0.30f),
+                )
+                .clip(shape)
+                .background(containerColor.copy(alpha = 0.78f))
+        } else {
+            modifier.glassSurface(shape = shape, elevation = 5.dp)
+        }
+
     Box(
         modifier =
-            modifier
-                .clip(MaterialTheme.shapes.medium)
+            baseModifier
                 .selectable(selected = selected) { onClick() }
                 .combinedClickable(
                     onClick = { onClick() },
                     onLongClick = onLongClick,
                     onLongClickLabel = stringResource(R.string.copy_link),
                 )
-                .border(
-                    width = 1.dp,
-                    color = animatedOutlineColor,
-                    shape = MaterialTheme.shapes.medium,
-                )
-                .background(animatedContainerColor)
     ) {
         Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.Start) {
             Text(

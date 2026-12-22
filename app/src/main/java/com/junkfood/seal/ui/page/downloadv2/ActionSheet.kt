@@ -64,6 +64,7 @@ import com.junkfood.seal.download.Task.DownloadState.Running
 import com.junkfood.seal.ui.common.LocalFixedColorRoles
 import com.junkfood.seal.ui.component.ActionSheetItem
 import com.junkfood.seal.ui.component.ActionSheetPrimaryButton
+import com.junkfood.seal.ui.component.GlassCard
 import com.junkfood.seal.ui.component.SealModalBottomSheet
 import com.junkfood.seal.ui.page.downloadv2.configure.PreferencesMock
 import com.junkfood.seal.ui.theme.ErrorTonalPalettes
@@ -431,12 +432,14 @@ private fun SheetPreview() {
 @Composable
 fun ActionSheetInfo(modifier: Modifier = Modifier, task: Task, viewState: ViewState) {
     with(viewState) {
-        Column(modifier = modifier) {
-            HorizontalDivider()
+        GlassCard(
+            modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            elevation = 8.dp,
+        ) {
             Text(
                 stringResource(R.string.media_info),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp),
+                modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp),
             )
             ActionSheetItem(
                 text = {

@@ -16,4 +16,5 @@
 .cxx
 local.properties
 /keystore.properties
+/app/local-release.jks
 .kotlin

@@ -14,9 +14,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,6 +33,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ModalBottomSheetValue
@@ -76,6 +79,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
@@ -95,12 +99,13 @@ import com.junkfood.seal.ui.common.HapticFeedback.longPressHapticFeedback
 import com.junkfood.seal.ui.common.motion.materialSharedAxisX
 import com.junkfood.seal.ui.component.ButtonChip
 import com.junkfood.seal.ui.component.DrawerSheetSubtitle
-import com.junkfood.seal.ui.component.OutlinedButtonWithIcon
+import com.junkfood.seal.ui.component.GlassPillButton
+import com.junkfood.seal.ui.component.GlassSecondaryButton
 import com.junkfood.seal.ui.component.SealModalBottomSheet
 import com.junkfood.seal.ui.component.SealModalBottomSheetM2Variant
 import com.junkfood.seal.ui.component.SingleChoiceChip
-import com.junkfood.seal.ui.component.SingleChoiceSegmentedButton
 import com.junkfood.seal.ui.component.VideoFilterChip
+import com.junkfood.seal.ui.component.glassSurface
 import com.junkfood.seal.ui.page.command.TemplatePickerDialog
 import com.junkfood.seal.ui.page.downloadv2.configure.ActionButton.Download
 import com.junkfood.seal.ui.page.downloadv2.configure.ActionButton.FetchInfo
@@ -301,8 +306,11 @@ private fun ErrorPage(modifier: Modifier = Modifier, state: Error, onActionPost:
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(top = 12.dp),
         )
+        val errorDetail =
+            state.throwable.message?.takeIf { it.isNotBlank() }
+                ?: state.throwable.stackTraceToString()
         Text(
-            text = state.throwable.message.toString(),
+            text = errorDetail,
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier =
@@ -321,7 +329,7 @@ private fun ErrorPage(modifier: Modifier = Modifier, state: Error, onActionPost:
                     view.longPressHapticFeedback()
                     clipboardManager.setText(
                         AnnotatedString(
-                            App.getVersionReport() + "\nURL: ${url}\n${state.throwable.message}"
+                            App.getVersionReport() + "\nURL: ${url}\n$errorDetail"
                         )
                     )
                     ToastUtil.makeToast(R.string.error_copied)
@@ -821,7 +829,6 @@ fun ExpandableTitle(
 ) {
     Column {
         Spacer(Modifier.height(8.dp))
-        HorizontalDivider(thickness = Dp.Hairline, modifier = Modifier.padding(horizontal = 20.dp))
         Column(
             modifier =
                 modifier
@@ -874,7 +881,7 @@ private fun SingleChoiceItem(
 ) {
     val corner by
         animateDpAsState(
-            if (selected) 28.dp else 16.dp,
+            if (selected) 24.dp else 18.dp,
             animationSpec =
                 spring(
                     stiffness = Spring.StiffnessMedium,
@@ -882,20 +889,24 @@ private fun SingleChoiceItem(
                 ),
             label = "",
         )
-    val color by
-        animateColorAsState(
-            if (selected) MaterialTheme.colorScheme.secondaryContainer
-            else MaterialTheme.colorScheme.surfaceContainerLow,
-            label = "",
-        )
+    val shape = RoundedCornerShape(corner)
+    val containerModifier =
+        if (selected) {
+            modifier
+                .padding(vertical = 4.dp)
+                .glassSurface(shape = shape, elevation = 10.dp)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+        } else {
+            modifier
+                .padding(vertical = 4.dp)
+                .glassSurface(shape = shape, elevation = 4.dp)
+        }
 
-    Surface(
-        selected = selected,
-        onClick = onClick,
-        color = color,
-        shape = RoundedCornerShape(corner),
-        modifier = modifier.padding(vertical = 4.dp).run { if (!enabled) alpha(0.32f) else this },
-        enabled = enabled,
+    Box(
+        modifier =
+            containerModifier
+                .run { if (!enabled) alpha(0.35f) else this }
+                .clickable(enabled = enabled, onClick = onClick)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
@@ -960,14 +971,41 @@ private fun DownloadTypeSelectionGroup(
             }
         }
     } else {
-        SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
-            typeEntries.forEachIndexed { index, type ->
-                SingleChoiceSegmentedButton(
-                    selected = selectedType == type,
-                    onClick = { onSelect(type) },
-                    shape = SegmentedButtonDefaults.itemShape(index, typeCount),
+        Row(
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .glassSurface(shape = CircleShape, elevation = 6.dp)
+                    .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            typeEntries.forEach { type ->
+                val isSelected = selectedType == type
+                Box(
+                    modifier =
+                        Modifier.weight(1f)
+                            .clip(CircleShape)
+                            .then(
+                                if (isSelected) {
+                                    Modifier.background(
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                                    )
+                                } else {
+                                    Modifier
+                                }
+                            )
+                            .clickable { onSelect(type) }
+                            .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(text = type.label())
+                    Text(
+                        text = type.label(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color =
+                            if (isSelected) MaterialTheme.colorScheme.onPrimary
+                            else MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
         }
@@ -1137,16 +1175,32 @@ private fun ActionButtons(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         item {
-            OutlinedButtonWithIcon(
-                modifier = Modifier.padding(horizontal = 12.dp),
+            GlassSecondaryButton(
+                modifier = Modifier.padding(end = 10.dp),
                 onClick = onCancel,
                 icon = Icons.Outlined.Cancel,
                 text = stringResource(R.string.cancel),
             )
         }
         item {
-            Button(
-                modifier = Modifier,
+            val actionLabel =
+                stringResource(
+                    when (action) {
+                        FetchInfo -> R.string.proceed
+                        Download -> R.string.download
+                        StartTask -> R.string.start
+                    }
+                )
+            val actionIcon =
+                when (action) {
+                    FetchInfo -> Icons.AutoMirrored.Filled.ArrowForward
+                    Download -> Icons.Outlined.FileDownload
+                    StartTask -> Icons.Filled.DownloadDone
+                }
+            GlassPillButton(
+                text = actionLabel,
+                icon = actionIcon,
+                enabled = canProceed,
                 onClick = {
                     when (action) {
                         FetchInfo -> onFetchInfo()
@@ -1154,24 +1208,7 @@ private fun ActionButtons(
                         StartTask -> onTaskStart()
                     }
                 },
-                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                enabled = canProceed,
-            ) {
-                AnimatedContent(
-                    targetState = action,
-                    label = "",
-                    transitionSpec = {
-                        (fadeIn(animationSpec = tween(220, delayMillis = 90))).togetherWith(
-                            fadeOut(animationSpec = tween(90))
-                        )
-                    },
-                ) { action ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        action.Icon()
-                        action.Label()
-                    }
-                }
-            }
+            )
         }
     }
 }
