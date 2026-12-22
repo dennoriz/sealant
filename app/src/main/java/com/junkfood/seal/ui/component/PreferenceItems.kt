@@ -8,10 +8,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Info
@@ -87,63 +90,78 @@ fun PreferenceItem(
     trailingIcon: (@Composable () -> Unit)? = null,
     onClick: () -> Unit = {},
 ) {
-    Surface(
+    Box(
         modifier =
-            Modifier.combinedClickable(
-                onClick = onClick,
-                onClickLabel = onClickLabel,
-                enabled = enabled,
-                onLongClickLabel = onLongClickLabel,
-                onLongClick = onLongClick,
-            )
+            Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 5.dp)
+                .glassSurface(shape = RoundedCornerShape(20.dp), elevation = 6.dp)
+                .combinedClickable(
+                    onClick = onClick,
+                    onClickLabel = onClickLabel,
+                    enabled = enabled,
+                    onLongClickLabel = onLongClickLabel,
+                    onLongClick = onLongClick,
+                )
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal.dp, vertical.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leadingIcon?.invoke()
 
             when (icon) {
                 is ImageVector -> {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.padding(start = 8.dp, end = 16.dp).size(24.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.applyOpacity(enabled),
-                    )
+                    Box(
+                        modifier =
+                            Modifier.size(38.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    MaterialTheme.colorScheme.primary
+                                        .copy(alpha = 0.13f)
+                                        .applyOpacity(enabled)
+                                ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.primary.applyOpacity(enabled),
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
                 }
 
                 is Painter -> {
-                    Icon(
-                        painter = icon,
-                        contentDescription = null,
-                        modifier = Modifier.padding(start = 8.dp, end = 16.dp).size(24.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.applyOpacity(enabled),
-                    )
+                    Box(
+                        modifier =
+                            Modifier.size(38.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    MaterialTheme.colorScheme.primary
+                                        .copy(alpha = 0.13f)
+                                        .applyOpacity(enabled)
+                                ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.primary.applyOpacity(enabled),
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
                 }
             }
 
-            Column(
-                modifier =
-                    Modifier.weight(1f)
-                        .padding(
-                            horizontal = if (icon == null && leadingIcon == null) 8.dp else 0.dp
-                        )
-                        .padding(end = 8.dp)
-            ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 PreferenceItemTitle(text = title, enabled = enabled)
                 if (!description.isNullOrEmpty())
                     PreferenceItemDescription(text = description, enabled = enabled)
             }
             trailingIcon?.let {
-                VerticalDivider(
-                    modifier =
-                        Modifier.height(32.dp)
-                            .padding(horizontal = 8.dp)
-                            .align(Alignment.CenterVertically),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
-                    thickness = 1.dp,
-                )
+                Spacer(Modifier.width(8.dp))
                 trailingIcon.invoke()
             }
         }
@@ -186,34 +204,45 @@ fun PreferenceItemVariant(
     onClickLabel: String? = null,
     onClick: () -> Unit = {},
 ) {
-    Surface(
+    Box(
         modifier =
-            Modifier.combinedClickable(
-                enabled = enabled,
-                onClick = onClick,
-                onClickLabel = onClickLabel,
-                onLongClick = onLongClick,
-                onLongClickLabel = onLongClickLabel,
-            )
+            Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 5.dp)
+                .glassSurface(shape = RoundedCornerShape(20.dp), elevation = 6.dp)
+                .combinedClickable(
+                    enabled = enabled,
+                    onClick = onClick,
+                    onClickLabel = onClickLabel,
+                    onLongClick = onLongClick,
+                    onLongClickLabel = onLongClickLabel,
+                )
     ) {
         Row(
-            modifier = modifier.fillMaxWidth().padding(12.dp, 16.dp),
+            modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             icon?.let {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.padding(start = 8.dp, end = 16.dp).size(24.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.applyOpacity(enabled),
-                )
+                Box(
+                    modifier =
+                        Modifier.size(38.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                MaterialTheme.colorScheme.primary
+                                    .copy(alpha = 0.13f)
+                                    .applyOpacity(enabled)
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.primary.applyOpacity(enabled),
+                    )
+                }
+                Spacer(Modifier.width(14.dp))
             }
-            Column(
-                modifier =
-                    Modifier.weight(1f)
-                        .padding(horizontal = if (icon == null) 12.dp else 0.dp)
-                        .padding(end = 8.dp)
-            ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 PreferenceItemTitle(text = title, enabled = enabled)
                 if (description != null) {
                     PreferenceItemDescription(text = description, enabled = enabled)
@@ -231,16 +260,22 @@ fun PreferenceSingleChoiceItem(
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
     onClick: () -> Unit,
 ) {
-    Surface(modifier = Modifier.selectable(selected = selected, onClick = onClick)) {
+    Box(
+        modifier =
+            Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 5.dp)
+                .glassSurface(shape = RoundedCornerShape(20.dp), elevation = 6.dp)
+                .selectable(selected = selected, onClick = onClick)
+    ) {
         Row(
-            modifier = modifier.fillMaxWidth().padding(contentPadding),
+            modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = text,
                     maxLines = 1,
-                    style = PreferenceTitleVariant,
+                    style = PreferenceTitle,
                     color = MaterialTheme.colorScheme.onSurface,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -405,30 +440,43 @@ fun PreferenceSwitch(
 ) {
 
     val interactionSource = remember { MutableInteractionSource() }
-    Surface(
+    Box(
         modifier =
-            Modifier.toggleable(
-                value = isChecked,
-                enabled = enabled,
-                onValueChange = { onClick() },
-                indication = LocalIndication.current,
-                interactionSource = interactionSource,
-            )
+            Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 5.dp)
+                .glassSurface(shape = RoundedCornerShape(20.dp), elevation = 6.dp)
+                .toggleable(
+                    value = isChecked,
+                    enabled = enabled,
+                    onValueChange = { onClick() },
+                    indication = LocalIndication.current,
+                    interactionSource = interactionSource,
+                )
     ) {
         Row(
-            modifier =
-                Modifier.fillMaxWidth()
-                    .padding(horizontal.dp, vertical.dp)
-                    .padding(start = if (icon == null) 12.dp else 0.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             icon?.let {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.padding(start = 8.dp, end = 16.dp).size(24.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.applyOpacity(enabled),
-                )
+                Box(
+                    modifier =
+                        Modifier.size(38.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                MaterialTheme.colorScheme.primary
+                                    .copy(alpha = 0.13f)
+                                    .applyOpacity(enabled)
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.primary.applyOpacity(enabled),
+                    )
+                }
+                Spacer(Modifier.width(14.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
                 PreferenceItemTitle(text = title, enabled = enabled)
@@ -439,7 +487,7 @@ fun PreferenceSwitch(
                 checked = isChecked,
                 onCheckedChange = null,
                 interactionSource = interactionSource,
-                modifier = Modifier.padding(start = 20.dp, end = 6.dp),
+                modifier = Modifier.padding(start = 12.dp),
                 enabled = enabled,
                 thumbContent = thumbContent,
             )
@@ -460,47 +508,55 @@ fun PreferenceSwitchWithDivider(
     onChecked: () -> Unit = {},
 ) {
 
-    Surface(
+    Box(
         modifier =
-            Modifier.clickable(
-                enabled = enabled,
-                onClick = onClick,
-                onClickLabel = stringResource(id = R.string.open_settings),
-            )
+            Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 5.dp)
+                .glassSurface(shape = RoundedCornerShape(20.dp), elevation = 6.dp)
+                .clickable(
+                    enabled = enabled,
+                    onClick = onClick,
+                    onClickLabel = stringResource(id = R.string.open_settings),
+                )
     ) {
         Row(
             modifier =
                 Modifier.fillMaxWidth()
-                    .padding(horizontal.dp, vertical.dp)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
                     .height(IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             icon?.let {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.padding(start = 8.dp, end = 16.dp).size(24.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.applyOpacity(enabled),
-                )
+                Box(
+                    modifier =
+                        Modifier.size(38.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                MaterialTheme.colorScheme.primary
+                                    .copy(alpha = 0.13f)
+                                    .applyOpacity(enabled)
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.primary.applyOpacity(enabled),
+                    )
+                }
+                Spacer(Modifier.width(14.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
                 PreferenceItemTitle(text = title, enabled = enabled)
                 if (!description.isNullOrEmpty())
                     PreferenceItemDescription(text = description, enabled = enabled)
             }
-            VerticalDivider(
-                modifier =
-                    Modifier.height(32.dp)
-                        .padding(horizontal = 8.dp)
-                        .width(1f.dp)
-                        .align(Alignment.CenterVertically),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
-            )
             Switch(
                 checked = isChecked,
                 onCheckedChange = { onChecked() },
                 modifier =
-                    Modifier.padding(horizontal = 6.dp).semantics { contentDescription = title },
+                    Modifier.padding(start = 12.dp).semantics { contentDescription = title },
                 enabled = isSwitchEnabled,
                 thumbContent = thumbContent,
             )

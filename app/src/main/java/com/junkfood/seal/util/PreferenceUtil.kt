@@ -200,7 +200,6 @@ const val STYLE_FRUIT_SALAD = 2
 const val STYLE_VIBRANT = 3
 const val STYLE_MONOCHROME = 4
 const val GLASS_BLUR_DP = "glass_blur_dp"
-const val GLASS_WALLPAPER_PATH = "glass_wallpaper_path"
 
 private val StringPreferenceDefaults =
     mapOf(
@@ -209,7 +208,6 @@ private val StringPreferenceDefaults =
         SUBTITLE_LANGUAGE to "en.*,.*-orig",
         OUTPUT_TEMPLATE to DownloadUtil.OUTPUT_TEMPLATE_ID,
         CUSTOM_OUTPUT_TEMPLATE to DownloadUtil.OUTPUT_TEMPLATE_ID,
-        GLASS_WALLPAPER_PATH to "",
     )
 
 private val BooleanPreferenceDefaults =

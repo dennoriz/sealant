@@ -1,8 +1,5 @@
 package com.junkfood.seal.ui.page.settings.appearance
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -29,11 +26,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Colorize
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
@@ -71,7 +66,6 @@ import com.junkfood.seal.ui.common.LocalPaletteStyleIndex
 import com.junkfood.seal.ui.common.LocalSeedColor
 import com.junkfood.seal.ui.common.Route
 import com.junkfood.seal.ui.common.intState
-import com.junkfood.seal.ui.common.stringState
 import com.junkfood.seal.ui.component.AmbientGlassBackdrop
 import com.junkfood.seal.ui.component.BackButton
 import com.junkfood.seal.ui.component.GlassCard
@@ -82,15 +76,12 @@ import com.junkfood.seal.ui.page.downloadv2.VideoCardV2
 import com.junkfood.seal.util.DarkThemePreference.Companion.OFF
 import com.junkfood.seal.util.DarkThemePreference.Companion.ON
 import com.junkfood.seal.util.GLASS_BLUR_DP
-import com.junkfood.seal.util.GLASS_WALLPAPER_PATH
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.PreferenceUtil.updateInt
-import com.junkfood.seal.util.PreferenceUtil.updateString
 import com.junkfood.seal.util.STYLE_MONOCHROME
 import com.junkfood.seal.util.STYLE_TONAL_SPOT
 import com.junkfood.seal.util.toDisplayName
 import io.material.hct.Hct
-import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Job
 
@@ -115,21 +106,7 @@ fun AppearancePreferences(onNavigateBack: () -> Unit, onNavigateTo: (String) -> 
     val index by remember { mutableIntStateOf(DrawableList.indices.random()) }
     val image by remember(index) { mutableIntStateOf(DrawableList[index]) }
 
-    val wallpaperPath by GLASS_WALLPAPER_PATH.stringState
     val blurDp by GLASS_BLUR_DP.intState
-
-    val wallpaperPicker =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null) {
-                runCatching {
-                    val dest = File(context.filesDir, "glass_wallpaper.jpg")
-                    context.contentResolver.openInputStream(uri)?.use { input ->
-                        dest.outputStream().use { output -> input.copyTo(output) }
-                    }
-                    GLASS_WALLPAPER_PATH.updateString(dest.absolutePath)
-                }
-            }
-        }
 
     Box(modifier = Modifier.fillMaxSize()) {
         AmbientGlassBackdrop()
@@ -279,24 +256,12 @@ fun AppearancePreferences(onNavigateBack: () -> Unit, onNavigateTo: (String) -> 
                     }
                 }
 
-                // Wallpaper & Glass Blur Intensity Card
+                // Glass Blur Intensity Card
                 GlassCard(modifier = Modifier.fillMaxWidth(), elevation = 12.dp) {
-                    Column(modifier = Modifier.padding(vertical = 6.dp)) {
-                        val hasWallpaper =
-                            wallpaperPath.isNotBlank() && File(wallpaperPath).exists()
-                        Row(
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .clickable {
-                                        wallpaperPicker.launch(
-                                            PickVisualMediaRequest(
-                                                ActivityResultContracts.PickVisualMedia.ImageOnly
-                                            )
-                                        )
-                                    }
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier =
                                     Modifier.size(40.dp)
@@ -307,93 +272,34 @@ fun AppearancePreferences(onNavigateBack: () -> Unit, onNavigateTo: (String) -> 
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Image,
+                                    imageVector = Icons.Rounded.BlurOn,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp),
                                 )
                             }
                             Spacer(Modifier.width(14.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Glass Wallpaper",
-                                    style =
-                                        MaterialTheme.typography.titleMedium.copy(
-                                            fontWeight = FontWeight.SemiBold
-                                        ),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    text =
-                                        if (hasWallpaper) "Custom wallpaper active"
-                                        else "Tap to pick a background image",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            if (hasWallpaper) {
-                                Box(
-                                    modifier =
-                                        Modifier.clip(CircleShape)
-                                            .background(
-                                                MaterialTheme.colorScheme.error.copy(alpha = 0.16f)
-                                            )
-                                            .clickable {
-                                                runCatching { File(wallpaperPath).delete() }
-                                                GLASS_WALLPAPER_PATH.updateString("")
-                                            }
-                                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Close,
-                                            contentDescription = "Reset",
-                                            tint = MaterialTheme.colorScheme.error,
-                                            modifier = Modifier.size(14.dp),
-                                        )
-                                        Spacer(Modifier.width(4.dp))
-                                        Text(
-                                            text = "Reset",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.error,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Rounded.BlurOn,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text = "Blur Intensity",
-                                    style =
-                                        MaterialTheme.typography.titleMedium.copy(
-                                            fontWeight = FontWeight.SemiBold
-                                        ),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Text(
-                                    text = "${blurDp} dp",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            Slider(
-                                value = blurDp.toFloat(),
-                                onValueChange = { GLASS_BLUR_DP.updateInt(it.toInt()) },
-                                valueRange = 0f..40f,
+                            Text(
+                                text = "Blur Intensity",
+                                style =
+                                    MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = "${blurDp} dp",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                         }
+                        Spacer(Modifier.height(6.dp))
+                        Slider(
+                            value = blurDp.toFloat(),
+                            onValueChange = { GLASS_BLUR_DP.updateInt(it.toInt()) },
+                            valueRange = 0f..40f,
+                        )
                     }
                 }
 

@@ -1,13 +1,34 @@
 <div align="center">
 
-<img src="fastlane/metadata/android/en-US/images/icon.png" width="140" height="140" align="center" alt="Seal Icon">
+<img src="fastlane/metadata/android/en-US/images/icon.png" width="140" height="140" align="center" alt="Sealant Glassmorphism Icon">
 
-# Seal (Glassmorphism Fork)
+# Sealant (Seal Glassmorphism Fork)
 
-### Video/Audio Downloader for Android — Revamped UI & Modern `yt-dlp` Fixes
+### Video/Audio Downloader for Android — Revamped Glassmorphism UI & Modern `yt-dlp` Fixes
 
 > **Unofficial Fork** of [JunkFood02/Seal](https://github.com/JunkFood02/Seal), licensed under **GNU GPLv3**.
 
+</div>
+
+---
+
+## Screenshots
+
+<div align="center">
+<table>
+  <tr>
+    <td><img src="docs/screenshots/screenshot_1.png" width="200" alt="Screenshot 1"/></td>
+    <td><img src="docs/screenshots/screenshot_2.png" width="200" alt="Screenshot 2"/></td>
+    <td><img src="docs/screenshots/screenshot_3.png" width="200" alt="Screenshot 3"/></td>
+    <td><img src="docs/screenshots/screenshot_4.png" width="200" alt="Screenshot 4"/></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/screenshot_5.png" width="200" alt="Screenshot 5"/></td>
+    <td><img src="docs/screenshots/screenshot_6.png" width="200" alt="Screenshot 6"/></td>
+    <td><img src="docs/screenshots/screenshot_7.png" width="200" alt="Screenshot 7"/></td>
+    <td><img src="docs/screenshots/screenshot_8.png" width="200" alt="Screenshot 8"/></td>
+  </tr>
+</table>
 </div>
 
 ---
@@ -16,13 +37,14 @@
 
 ### 1. Glassmorphism UI Revamp (Zero Stroke, Pure Shadow + Blur)
 - **Floating Frosted Glass Bottom Bar**: Replaces the legacy navigation drawer sidebar with a floating pill bar featuring live backdrop blur (`GraphicsLayer` + Android 12+ `RenderEffect`), spring-animated active pill, and auto-hide when modals/sheets are open.
-- **Custom Glass Wallpaper & Blur Slider**: Pick any background image in **Settings → Look & feel** and adjust the blur intensity (`0–40 dp`) in real time.
+- **Adjustable Glass Blur Slider**: Customize blur intensity (`0–40 dp`) in **Settings → Look & feel**.
 - **Compact Accent Color Grid**: Replaces the 10-page horizontal color pager with an all-at-once color swatch grid + 4-pill Monet style selector (`Tonal`, `Spritz`, `Fruit`, `Vibrant`).
-- **Revamped Settings, Modals & Cards**:
-  - Grouped frosted glass cards in **Settings** (`SettingsPage`).
+- **Revamped Settings, All Submenus, Modals & Cards**:
+  - Grouped frosted glass cards across **Settings** and every Settings submenu (`PreferenceItems`, `BasePreferencePage`).
   - Stroke-free `GlassCard`, `GlassFab`, `GlassPillButton`, `GlassSecondaryButton`, `GlassTextField`, and `FormatItem`.
   - Native Android 12+ `FLAG_BLUR_BEHIND` on `ModalBottomSheet` dialogs.
   - Fixed multi-select `BottomAppBar` overlap in **Downloads**.
+- **3D Glassmorphism App Icon**: Custom frosted glass Seal launcher icon.
 
 ### 2. Functional & Stability Fixes
 - **YouTube QuickJS Runtime (`youtubedl-android:0.18.1`)**: Restores YouTube format fetching & downloads with modern `yt-dlp` (`libqjs.so` / `--js-runtimes quickjs`).

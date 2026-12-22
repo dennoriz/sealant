@@ -1,19 +1,8 @@
 package com.junkfood.seal.ui.component
 
-import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
-import com.junkfood.seal.ui.common.intState
-import com.junkfood.seal.ui.common.stringState
-import com.junkfood.seal.util.GLASS_BLUR_DP
-import com.junkfood.seal.util.GLASS_WALLPAPER_PATH
-import java.io.File
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,41 +53,6 @@ fun AmbientGlassBackdrop(modifier: Modifier = Modifier) {
     val primary = MaterialTheme.colorScheme.primary
     val tertiary = MaterialTheme.colorScheme.tertiary
     val secondary = MaterialTheme.colorScheme.secondary
-    val wallpaperPath by GLASS_WALLPAPER_PATH.stringState
-    val blurDp by GLASS_BLUR_DP.intState
-
-    val wallpaperFile =
-        if (wallpaperPath.isNotBlank()) File(wallpaperPath).takeIf { it.exists() } else null
-
-    if (wallpaperFile != null) {
-        Box(modifier = modifier.fillMaxSize().background(baseBg)) {
-            AsyncImage(
-                model = wallpaperFile,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier =
-                    Modifier.fillMaxSize().let {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurDp > 0) {
-                            it.blur(
-                                radius = blurDp.coerceIn(0, 40).dp,
-                                edgeTreatment = BlurredEdgeTreatment.Rectangle,
-                            )
-                        } else {
-                            it
-                        }
-                    },
-            )
-            Box(
-                modifier =
-                    Modifier.fillMaxSize()
-                        .background(
-                            if (isDark) Color.Black.copy(alpha = 0.42f)
-                            else Color.White.copy(alpha = 0.16f)
-                        )
-            )
-        }
-        return
-    }
 
     Canvas(modifier = modifier.fillMaxSize().background(baseBg)) {
         val alphaTop = if (isDark) 0.22f else 0.16f

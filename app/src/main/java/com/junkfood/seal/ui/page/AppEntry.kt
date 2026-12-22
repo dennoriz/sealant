@@ -99,9 +99,14 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         }
     }
 
-    if (sheetState is DownloadDialogViewModel.SheetState.Configure) {
-        if (navController.currentDestination?.route != Route.HOME) {
-            navController.popBackStack(route = Route.HOME, inclusive = false, saveState = true)
+    LaunchedEffect(sheetValue, sheetState) {
+        if (
+            sheetValue == DownloadDialogViewModel.SheetValue.Expanded &&
+                sheetState is DownloadDialogViewModel.SheetState.Configure
+        ) {
+            if (navController.currentDestination?.route != Route.HOME) {
+                navController.popBackStack(route = Route.HOME, inclusive = false, saveState = true)
+            }
         }
     }
 
