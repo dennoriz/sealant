@@ -1,0 +1,80 @@
+name: Publish Sealant Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Generate signing keystore for CI release
+        run: |
+          keytool -genkeypair -v \
+            -keystore app/local-release.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias seal \
+            -storepass seal1234 -keypass seal1234 \
+            -dname "CN=Sealant Release, OU=Dev, O=dennoriz, L=ID, ST=ID, C=ID"
+          cat << 'EOF' > keystore.properties
+          keyAlias=seal
+          keyPassword=seal1234
+          storeFile=local-release.jks
+          storePassword=seal1234
+          EOF
+
+      - name: Build arm64-v8a Release APK
+        run: ./gradlew assembleGenericRelease -PnoSplits --no-daemon
+
+      - name: Rename Release APK
+        run: |
+          APK_SRC=$(ls app/build/outputs/apk/generic/release/*.apk | head -n 1)
+          cp "$APK_SRC" "Sealant-${GITHUB_REF_NAME}-arm64-v8a.apk"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Sealant ${{ github.ref_name }}"
+          generate_release_notes: true
+          body: |
+            ## Sealant ${{ github.ref_name }} (Glassmorphism Fork of JunkFood02/Seal)
+
+            ### UI & Design
+            - **Glassmorphism UI Revamp** (Zero Stroke, Pure Shadow + Blur) across main pages, all Settings submenus, modals, and format selection.
+            - **Floating Frosted Glass Bottom Bar** replacing the legacy sidebar, with live backdrop blur and auto-hide when modals/format pages are open.
+            - **Look & feel Overhaul**: Compact Accent Color Grid + 4-pill Monet style selector and real-time **Blur Intensity Slider (`0–40 dp`)**.
+            - **Native Android 12+ `FLAG_BLUR_BEHIND`** on `ModalBottomSheet` dialogs.
+            - **3D Glassmorphism App Icon** (adaptive launcher icon).
+
+            ### Functional Fixes
+            - Updated `youtubedl-android` to **`0.18.1`** (QuickJS runtime support for modern YouTube extraction).
+            - Fixed `ULTRA_LOW` audio quality preset in `toAudioFormatSorter()`.
+            - Enforced cellular network download restriction in `DownloaderV2`.
+            - Added **Peace-of-Mind Error Reporting** (`GlassErrorBanner` with one-tap Copy Error & Restart on failed queue cards + stacktrace fallback on fetch errors).
+            - Fixed bottom navigation bar unresponsiveness after closing the download dialog.
+
+            ### Build Info
+            - ABI: `arm64-v8a` only (signed release APK).
+          files: |
+            Sealant-${{ github.ref_name }}-arm64-v8a.apk
